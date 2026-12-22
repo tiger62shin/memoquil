@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src https: http://localhost:* http://127.0.0.1:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>memoquil</title>
+    <link rel="icon" href="memoquil.png" />
+    <link rel="stylesheet" href="libs/font-awesome/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="libs/easymde/dist/easymde.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="libs/easymde/dist/easymde.min.js" defer></script>
+    <script src="libs/marked/lib/marked.umd.js" defer></script>
+    <script src="libs/dompurify/dist/purify.min.js" defer></script>
+    <script src="libs/mermaid/dist/mermaid.min.js" defer></script>
+    <script src="libs/sweetalert2/dist/sweetalert2.all.min.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/images.js" defer></script>
+    <script src="js/restore.js" defer></script>
+    <script src="js/pdf.js" defer></script>
+    <script src="js/growi.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="file-picker">
+        <select id="file" aria-label="Select a note">
+          <option value="">Select File Name...</option>
+        </select>
+        <input id="filename" type="text" placeholder="File Name Here ..."
+          aria-label="File name" autocomplete="off" spellcheck="false" hidden />
+      </div>
+
+      <div class="toolbar" role="group" aria-label="Note actions">
+        <button id="new-file" title="New File">
+          <img src="icons/new_file.svg" alt="New File" />
+        </button>
+        <button id="lock" disabled title="Lock">
+          <img src="icons/lock.svg" alt="Lock" />
+        </button>
+        <button id="download" title="Download">
+          <img src="icons/download.svg" alt="Download" />
+        </button>
+        <button id="print" title="Print (Download PDF)">
+          <img src="icons/print.svg" alt="Print (Download PDF)" />
+        </button>
+        <button id="growi" title="GROWI">
+          <img src="icons/cloud_upload.svg" alt="GROWI" />
+        </button>
+        <button id="archive" title="Archive">
+          <img src="icons/archive.svg" alt="Archive" />
+        </button>
+        <button id="restore" title="Restore">
+          <img src="icons/retrore.svg" alt="Restore" />
+        </button>
+        <button id="delete" title="Delete">
+          <img src="icons/delete.svg" alt="Delete" />
+        </button>
+        <button popovertarget="settings" title="Settings">
+          <img src="icons/settings.svg" alt="Settings" />
+        </button>
+      </div>
+
+      <form id="settings" popover aria-label="Display settings">
+        <label title="Font size">
+          <img src="icons/text_size.svg" alt="Font size" />
+          <input id="font-size" type="range" min="16" max="32" value="16" />
+        </label>
+        <label title="Line spacing">
+          <img src="icons/line_height.svg" alt="Line spacing" />
+          <input id="line-height" type="range" min="1" max="2.4" step="0.1" value="1.7" />
+        </label>
+        <label title="Side margins">
+          <img src="icons/wrap_text.svg" alt="Side margins" />
+          <input id="margin" type="range" min="0" max="24" value="0" />
+        </label>
+        <div class="settings-actions">
+          <button type="button" id="growi-settings" title="GROWI settings">
+            <img src="icons/cloud_upload.svg" alt="GROWI settings" />
+          </button>
+          <button type="button" id="theme" aria-pressed="false" title="Dark mode">
+            <img src="icons/contrast.svg" alt="Dark mode" />
+          </button>
+          <button type="reset" title="Reset display settings">
+            <img src="icons/reset.svg" alt="Reset display settings" />
+          </button>
+        </div>
+      </form>
+    </header>
+
+    <input id="restore-file" type="file" accept=".json,application/json" hidden />
+    <main id="viewer" aria-label="Note"></main>
+    <main id="editor" aria-label="Edit note" hidden>
+      <textarea id="markdown" aria-label="Markdown editor"></textarea>
+      <input id="image-files" type="file" accept="image/*" multiple hidden />
+    </main>
+
+    <footer>
+      <button id="info" aria-haspopup="dialog" title="About memoquil">
+        <img src="icons/info.svg" alt="About memoquil" />
+      </button>
+      <span id="save-status" role="status"></span>
+      <div class="counts">
+        <div><span id="chars">0</span>:chars</div>
+        <div><span id="words">0</span>:words</div>
+      </div>
+    </footer>
+
+    <template id="growi-fields">
+      <div class="growi-fields">
+        <label>GROWI URL
+          <input type="url" placeholder="https://wiki.example.com" autocomplete="off" />
+        </label>
+        <label>API key
+          <input type="password" placeholder="Access token" autocomplete="off" />
+        </label>
+        <small>The URL is saved in this browser. The API key is kept for this tab’s session, including reloads.</small>
+        <p></p>
+      </div>
+    </template>
+
+    <template id="about-links">
+      <details class="about-guide">
+        <summary>New to Markdown? <span>Quick guide</span></summary>
+      </details>
+      <details>
+        <summary>Read <span>Disclaimer</span></summary>
+        <p>Notes are stored only in this browser. Clearing site data can erase them.
+          Keep a separate copy of important notes.</p>
+      </details>
+      <p>View <a href="js/app.js" target="_blank" rel="noopener noreferrer">source code</a></p>
+    </template>
+
+    <template id="markdown-guide">
+      <pre class="markdown-guide">## Heading
+**Bold**  *Italic*
+- Bullet list
+1. Numbered list
+&gt; Quote
+[Link](URL)
+![Image](path/to/image.png)
+
+Use Insert Image to choose local files.
+Paste images with Ctrl+V or ⌘V.
+Insert an image link with Ctrl+Alt+I or ⌘+Option+I.
+
+~~~mermaid
+graph LR
+  A --&gt; B
+~~~</pre>
+    </template>
+
+    <!-- 初回に登録するサンプル -->
+    <script type="text/markdown" id="welcome">
+# memoquil
+
+これは表示設定を試すためのサンプルメモです。
+
+右上の歯車を開くと、文字の大きさ、行間、左右の余白を変えられます。長い文章を読むときは、余白を広げて一行の長さを調整してみてください。
+
+設定パネルの下にある丸い矢印を押すと、最初の表示に戻ります。
+    </script>
+    <script type="text/markdown" id="checklist">
+# 週末の買い物
+
+- コーヒー豆
+- 牛乳
+- 食パン
+    </script>
+  </body>
+</html>

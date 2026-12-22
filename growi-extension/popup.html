@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>memoquil for GROWI</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { width: 300px; margin: 18px; font: 14px/1.5 system-ui, sans-serif; }
+      strong { font-size: 17px; }
+      p { overflow-wrap: anywhere; }
+      input { box-sizing: border-box; width: 100%; margin: 6px 0 14px; padding: 8px; }
+      button { padding: 6px 12px; }
+    </style>
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <strong>memoquil for GROWI</strong>
+    <p id="source"></p>
+    <label>GROWI URL
+      <input type="url" placeholder="https://wiki.example.com" autocomplete="off">
+    </label>
+    <button id="pair" disabled>Connect</button>
+    <button id="clear">Disconnect</button>
+    <p role="status">Enter your API key only in memoquil.</p>
+  </body>
+</html>
