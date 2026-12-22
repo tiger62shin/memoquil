@@ -216,6 +216,26 @@ input[type="range"]::-moz-range-thumb {
   max-width: 100%;
 }
 
+:is(#viewer, .editor-preview) table {
+  margin-block: 1em;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+:is(#viewer, .editor-preview) :is(th, td) {
+  padding: 0.35em 0.75em;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper));
+  vertical-align: top;
+}
+
+:is(#viewer, .editor-preview) th {
+  background: var(--separator);
+}
+
+:is(#viewer, .editor-preview) th:not([align]) {
+  text-align: start;
+}
+
 .mermaid-diagram > svg {
   display: block;
   margin-inline: auto;
